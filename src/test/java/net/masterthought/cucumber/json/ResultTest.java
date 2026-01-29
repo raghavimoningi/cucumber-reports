@@ -1,0 +1,104 @@
+package net.masterthought.cucumber.json;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import net.masterthought.cucumber.generators.integrations.PageTest;
+import net.masterthought.cucumber.json.support.Status;
+
+/**
+ * @author Damian Szczepanik (damianszczepanik@github)
+ */
+class ResultTest extends PageTest {
+
+    @BeforeEach
+    void setUp() {
+        setUpWithJson(SAMPLE_JSON);
+    }
+
+    @Test
+    void getStatus_ReturnsStatus() {
+
+        // give
+        Result result = features.get(0).getElements()[0].getSteps()[1].getResult();
+
+        // when
+        Status status = result.getStatus();
+
+        // then
+        assertThat(status).isEqualTo(Status.PASSED);
+    }
+
+    @Test
+    void getDuration_ReturnsDuration() {
+
+        // give
+        Result result = features.get(0).getElements()[0].getSteps()[3].getResult();
+
+        // when
+        long duration = result.getDuration();
+
+        // then
+        assertThat(duration).isEqualTo(111111L);
+    }
+
+    @Test
+    void getFormattedDuration_ReturnsDurationAsString() {
+
+        // give
+        Result result = features.get(0).getElements()[0].getSteps()[2].getResult();
+
+        // when
+        String duration = result.getFormattedDuration();
+
+        // then
+        assertThat(duration).isEqualTo("0.007");
+    }
+
+    @Test
+    void getErrorMessage_ReturnsErrorMessage() {
+
+        // given
+        Result result = features.get(1).getElements()[0].getSteps()[5].getResult();
+
+        // when
+        String errorMessage = result.getErrorMessage();
+
+        // then
+        assertThat(errorMessage).isEqualTo("java.lang.AssertionError: \n" +
+                "Expected: is <80>\n" +
+                "     got: <90>\n" +
+                "\n" +
+                "\tat org.junit.Assert.assertThat(Assert.java:780)\n" +
+                "\tat org.junit.Assert.assertThat(Assert.java:738)\n" +
+                "\tat net.masterthought.example.ATMScenario.checkBalance(ATMScenario.java:69)\n" +
+                "\tat ✽.And the account balance should be 90(net/masterthought/example/ATMK.feature:12)\n");
+    }
+
+    @Test
+    void getErrorMessageTitle_OnEmptyMessage_ReturnsEmptyTitle() {
+
+        // given
+        Result result = features.get(1).getElements()[0].getBefore()[1].getResult();
+
+        // when
+        String messageTitle = result.getErrorMessageTitle();
+
+        // then
+        assertThat(messageTitle).isEmpty();
+    }
+
+    @Test
+    void getErrorMessageTitle_OnNullMessage_ReturnsEmptyTitle() {
+
+        // given
+        Result result = features.get(0).getElements()[0].getSteps()[0].getResult();
+
+        // when
+        String messageTitle = result.getErrorMessageTitle();
+
+        // then
+        assertThat(messageTitle).isEmpty();
+    }
+}
